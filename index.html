@@ -1,0 +1,2241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Med Foundation OS</title>
+  <style>
+    :root {
+      --ink: #14201d;
+      --muted: #61706b;
+      --line: #d8e1dd;
+      --paper: #f7faf8;
+      --panel: #ffffff;
+      --brand: #0b766d;
+      --brand-2: #2357a4;
+      --accent: #c74e31;
+      --gold: #b78628;
+      --soft-green: #e4f3ee;
+      --soft-blue: #e6eef9;
+      --soft-red: #faebe6;
+      --soft-gold: #f7efd9;
+      --shadow: 0 18px 55px rgba(25, 51, 45, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(11, 118, 109, .05) 1px, transparent 1px),
+        linear-gradient(rgba(35, 87, 164, .045) 1px, transparent 1px),
+        var(--paper);
+      background-size: 36px 36px;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 18px 14px;
+      background: #102621;
+      color: #f4faf7;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brand {
+      padding: 10px 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: rgba(244,250,247,.72);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .nav-section {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav-label {
+      padding: 0 10px;
+      color: rgba(244,250,247,.58);
+      font-size: 12px;
+    }
+
+    .nav-button {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      color: rgba(244,250,247,.86);
+      background: transparent;
+      text-align: left;
+    }
+
+    .nav-button:hover,
+    .nav-button.active {
+      background: rgba(255,255,255,.11);
+      color: #fff;
+    }
+
+    .nav-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.11);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nav-count {
+      color: rgba(244,250,247,.58);
+      font-size: 12px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 8px;
+      background: rgba(255,255,255,.07);
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .sidebar-footer span {
+      display: block;
+      margin-top: 6px;
+      color: rgba(244,250,247,.72);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    main {
+      min-width: 0;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .headline h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .headline p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 880px;
+      line-height: 1.65;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .primary-button {
+      min-height: 38px;
+      border-radius: 8px;
+      padding: 9px 13px;
+      color: #fff;
+      background: var(--brand);
+      box-shadow: 0 9px 24px rgba(11, 118, 109, .22);
+    }
+
+    .ghost-button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .panel-header small {
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      min-height: 106px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .metric .bar {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8eeee;
+    }
+
+    .metric .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand);
+    }
+
+    .course-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .course-tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      padding: 8px 12px;
+      white-space: nowrap;
+    }
+
+    .course-tab.active {
+      color: #fff;
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+
+    .map-grid {
+      position: relative;
+      min-height: 465px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(11,118,109,.12), transparent 18%),
+        radial-gradient(circle at 84% 30%, rgba(35,87,164,.13), transparent 20%),
+        linear-gradient(135deg, #fbfdfc, #eef6f2);
+    }
+
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      opacity: .85;
+      pointer-events: none;
+    }
+
+    .map-node {
+      position: absolute;
+      width: min(178px, 38vw);
+      min-height: 88px;
+      border: 1px solid rgba(20,32,29,.12);
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 14px 35px rgba(30,60,54,.12);
+      text-align: left;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    .map-node:hover,
+    .map-node.active {
+      transform: translateY(-3px);
+      border-color: var(--brand);
+    }
+
+    .map-node b {
+      display: block;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .map-node span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .node-status {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .topic-detail {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      min-height: 122px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 9px;
+      font-size: 14px;
+    }
+
+    .mini-card p,
+    .mini-card li {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .mini-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .mini-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .content-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .content-table th,
+    .content-table td {
+      border: 1px solid var(--line);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .content-table th {
+      background: #f1f6f4;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .mindmap-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mindmap-list span,
+    .data-chip {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfc;
+      padding: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .visual-mindmap {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(11, 118, 109, .08) 1px, transparent 1px),
+        linear-gradient(rgba(35, 87, 164, .06) 1px, transparent 1px),
+        #fbfdfc;
+      background-size: 28px 28px;
+    }
+
+    .mindmap-center {
+      grid-column: 1 / -1;
+      border: 2px solid var(--brand);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(11, 118, 109, .13);
+    }
+
+    .mindmap-center b,
+    .mindmap-node b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .mindmap-center span,
+    .mindmap-node span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    .mindmap-node {
+      min-height: 132px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      position: relative;
+    }
+
+    .mindmap-node::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      width: 1px;
+      height: 10px;
+      background: var(--line);
+    }
+
+    .mechanism-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .flow-step {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      min-height: 110px;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: ">";
+      position: absolute;
+      right: -9px;
+      top: 45%;
+      color: var(--brand);
+      font-weight: 900;
+    }
+
+    .flow-step b {
+      display: block;
+      color: var(--brand);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .grid-nine {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .grid-nine div {
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fbfdfc;
+    }
+
+    .grid-nine b {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .grid-nine span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .learning-path {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .learning-path .step {
+      min-height: 82px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .learning-path b {
+      display: block;
+      font-size: 12px;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .learning-path span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      border: 1px solid #c7d2cd;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #fff;
+      line-height: 1;
+    }
+
+    .task.done .check {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .task b {
+      display: block;
+      font-size: 13px;
+    }
+
+    .task span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .xp {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .coach {
+      padding: 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--soft-green), var(--soft-blue));
+      border: 1px solid #cfe1dd;
+    }
+
+    .coach strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .coach p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, .48fr) minmax(0, .52fr);
+      gap: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 238px;
+      padding: 12px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    select, input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px 10px;
+      color: var(--ink);
+    }
+
+    .generated {
+      display: grid;
+      gap: 10px;
+    }
+
+    .topic-bank {
+      max-height: 610px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .topic-bank-button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 9px;
+      align-items: start;
+    }
+
+    .topic-bank-button.active {
+      border-color: var(--brand);
+      background: var(--soft-green);
+    }
+
+    .topic-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: #eef3f0;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .topic-bank-button b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .topic-bank-button span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .output-block {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .output-block h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .output-block p,
+    .output-block li {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .output-block p { margin: 0; }
+
+    .output-block ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .anki-grid,
+    .exam-grid,
+    .rpg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .flip-card {
+      min-height: 210px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .flip-card .tag {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: var(--soft-blue);
+      color: var(--brand-2);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .flip-card h4 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .answer {
+      display: none;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .flip-card.revealed .answer {
+      display: block;
+    }
+
+    .exam-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .exam-card strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .exam-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bank-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-tile {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      background: #fff;
+    }
+
+    .stat-tile b {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .stat-tile span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .exam-mindmap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .exam-cluster {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: linear-gradient(135deg, #fff, #f4f8f6);
+      min-height: 160px;
+    }
+
+    .exam-cluster strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--brand);
+      font-size: 14px;
+    }
+
+    .exam-cluster span {
+      display: block;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .exam-branches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .exam-card .tip {
+      margin-top: 9px;
+      border: 1px solid #ead9ad;
+      background: var(--soft-gold);
+      border-radius: 8px;
+      padding: 9px;
+      color: #6b5017;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .risk {
+      height: 9px;
+      border-radius: 999px;
+      background: #e8eeee;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .risk i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .skill-tree {
+      display: grid;
+      gap: 10px;
+    }
+
+    .skill {
+      display: grid;
+      grid-template-columns: 120px 1fr 42px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .skill b {
+      font-size: 13px;
+    }
+
+    .skill-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #e8eeee;
+      overflow: hidden;
+    }
+
+    .skill-bar i {
+      display: block;
+      height: 100%;
+      background: var(--brand-2);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+      }
+
+      .nav-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace,
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        padding: 14px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .metrics,
+      .topic-detail,
+      .anki-grid,
+      .exam-grid,
+      .rpg-grid,
+      .field-row,
+      .bank-stats,
+      .exam-mindmap,
+      .exam-branches,
+      .visual-mindmap,
+      .mechanism-flow,
+      .mindmap-list,
+      .grid-nine,
+      .learning-path {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-step:not(:last-child)::after {
+        content: "v";
+        right: 50%;
+        top: auto;
+        bottom: -12px;
+      }
+
+      .map-grid {
+        min-height: 760px;
+      }
+
+      .map-node {
+        width: calc(100% - 28px);
+        left: 14px !important;
+      }
+
+      .map-node:nth-of-type(1) { top: 16px !important; }
+      .map-node:nth-of-type(2) { top: 118px !important; }
+      .map-node:nth-of-type(3) { top: 220px !important; }
+      .map-node:nth-of-type(4) { top: 322px !important; }
+      .map-node:nth-of-type(5) { top: 424px !important; }
+      .map-node:nth-of-type(6) { top: 526px !important; }
+      .map-node:nth-of-type(7) { top: 628px !important; }
+
+      .map-lines {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Med Foundation OS</h1>
+        <p>北醫大一基礎科學作業系統</p>
+      </div>
+
+      <div class="nav-section" id="nav"></div>
+
+      <div class="sidebar-footer">
+        <strong>今日模式：考前導航</strong>
+        <span>系統會把知識轉成地圖、Anki、任務與 Boss 挑戰，而不是把你丟回課本裡。</span>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="headline">
+          <h2 id="viewTitle">Dashboard</h2>
+          <p id="viewSubtitle">用地圖理解、用 Anki 記住、用考試導航輸出，讓基礎科學變成可探索的醫學世界。</p>
+        </div>
+        <div class="top-actions">
+          <span class="pill">Lv. 18 Foundation Navigator</span>
+          <span class="pill">連勝 9 天</span>
+          <button class="primary-button" id="boostBtn">生成今日任務</button>
+        </div>
+      </div>
+
+      <section id="dashboardView" class="view">
+        <div class="metrics">
+          <div class="metric">
+            <span>理解力</span>
+            <strong id="understandingScore">76</strong>
+            <div class="bar"><i style="width:76%"></i></div>
+          </div>
+          <div class="metric">
+            <span>記憶穩定度</span>
+            <strong id="memoryScore">68</strong>
+            <div class="bar"><i style="width:68%;background:var(--brand-2)"></i></div>
+          </div>
+          <div class="metric">
+            <span>考試準備度</span>
+            <strong id="examScore">61</strong>
+            <div class="bar"><i style="width:61%;background:var(--accent)"></i></div>
+          </div>
+          <div class="metric">
+            <span>今日 XP</span>
+            <strong id="xpScore">340</strong>
+            <div class="bar"><i style="width:54%;background:var(--gold)"></i></div>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>知識地圖</h3>
+                <small>選一門課，系統會顯示主題節點、臨床連結與考點熱區。</small>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="course-tabs" id="courseTabs"></div>
+              <div class="map-grid" id="mapGrid"></div>
+              <div class="topic-detail" id="topicDetail"></div>
+            </div>
+          </section>
+
+          <aside class="side-stack">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>今日任務</h3>
+                <small id="taskSummary">5 個任務</small>
+              </div>
+              <div class="panel-body">
+                <div class="task-list" id="taskList"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>AI 教練</h3>
+                <small>每日診斷</small>
+              </div>
+              <div class="panel-body">
+                <div class="coach">
+                  <strong id="coachTitle">最大瓶頸：輸出太少</strong>
+                  <p id="coachText">你今天理解力夠，但回想與解題輸出不足。先做 10 題酸鹼與 8 張細胞週期卡，再回頭補筆記。</p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="builderView" class="view hidden">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>AI 學霸系統</h3>
+              <small>每科內建 30 個最重要內容，點選後直接生成 OS 學習包。</small>
+            </div>
+          </div>
+          <div class="panel-body builder-layout">
+            <div>
+              <div class="field-row">
+                <select id="builderCourse"></select>
+                <select id="builderMode">
+                  <option value="exam">考試衝刺</option>
+                  <option value="concept">概念理解</option>
+                  <option value="anki">Anki 強化</option>
+                </select>
+              </div>
+              <div class="topic-bank" id="topicBank"></div>
+            </div>
+            <div class="generated" id="generatedPack"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="ankiView" class="view hidden">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Anki OS</h3>
+              <small>每科自動產出 500 張卡，讓使用者用主動回想練到能考。</small>
+            </div>
+            <div class="top-actions">
+              <select id="ankiCourse"></select>
+              <button class="ghost-button" id="shuffleCardsBtn">下一組</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="bank-stats" id="ankiStats"></div>
+            <div class="anki-grid" id="ankiGrid"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="examView" class="view hidden">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>考試導航 OS</h3>
+              <small>每科列出 80 個考試重點，並用心智圖分群呈現。</small>
+            </div>
+            <div class="top-actions">
+              <select id="examCourse"></select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="bank-stats" id="examStats"></div>
+            <div class="exam-mindmap" id="examMindmap"></div>
+            <div class="exam-grid" id="examGrid"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="rpgView" class="view hidden">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>RPG 學習角色</h3>
+              <small>把理解、記憶、解題、臨床連結變成可升級的技能樹。</small>
+            </div>
+          </div>
+          <div class="panel-body rpg-grid">
+            <div class="mini-card">
+              <h4>角色</h4>
+              <p>Foundation Navigator Lv.18</p>
+              <p style="margin-top:8px">下一稱號：代謝導航員</p>
+            </div>
+            <div class="mini-card">
+              <h4>本週 Boss</h4>
+              <p>酸鹼平衡與緩衝系統。完成 3 個任務與 30 張卡後解鎖 Boss 題。</p>
+            </div>
+            <div class="mini-card">
+              <h4>徽章</h4>
+              <p>7 日連勝、細胞地圖完成、錯題修復者、Anki 穩定者</p>
+            </div>
+            <div class="mini-card" style="grid-column:1 / -1">
+              <h4>技能樹</h4>
+              <div class="skill-tree" id="skillTree"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const courses = [
+      {
+        id: "bio",
+        name: "普通生物 OS",
+        short: "Bio",
+        accent: "#0b766d",
+        topics: [
+          ["細胞地圖", "細胞如何分工並維持生命", "癌症、感染、細胞傷害"],
+          ["DNA 地圖", "遺傳資訊如何被儲存與修復", "突變、遺傳病、癌症"],
+          ["RNA 地圖", "資訊如何被轉錄、剪接與調控", "病毒、RNA 疫苗"],
+          ["蛋白質地圖", "資訊如何變成功能", "酵素、受體、抗體"],
+          ["細胞分裂地圖", "細胞如何複製與分配", "癌症、化療"],
+          ["免疫地圖", "如何辨識自己與非己", "疫苗、自體免疫"],
+          ["遺傳地圖", "性狀如何傳遞與預測", "家族病史、基因檢測"]
+        ]
+      },
+      {
+        id: "chem",
+        name: "普通化學 OS",
+        short: "Chem",
+        accent: "#2357a4",
+        topics: [
+          ["原子地圖", "電子決定物質性質", "放射醫學、離子"],
+          ["週期表地圖", "用位置預測元素行為", "電解質、微量元素"],
+          ["化學鍵地圖", "電子分配造成結構", "蛋白質折疊、藥物結合"],
+          ["熱力學地圖", "能量決定方向", "ATP、代謝"],
+          ["酸鹼地圖", "質子轉移與 pH", "血液緩衝、酸中毒"],
+          ["氧化還原地圖", "電子如何轉移", "呼吸鏈、自由基"],
+          ["平衡地圖", "動態穩定如何被推拉", "血氧解離、緩衝系統"]
+        ]
+      },
+      {
+        id: "org",
+        name: "有機化學 OS",
+        short: "Org",
+        accent: "#8b5a13",
+        topics: [
+          ["官能基地圖", "分子哪裡會反應", "藥物活性基團"],
+          ["反應地圖", "電子如何移動", "代謝反應"],
+          ["命名地圖", "如何辨識分子身分", "藥名與結構"],
+          ["立體化學地圖", "空間如何改變功能", "手性藥物"],
+          ["代謝連結地圖", "有機反應如何出現在人體", "糖解、脂肪酸、胺基酸"]
+        ]
+      },
+      {
+        id: "biochem",
+        name: "生物化學 OS",
+        short: "BioChem",
+        accent: "#c74e31",
+        topics: [
+          ["糖類地圖", "燃料入口如何被使用", "糖尿病"],
+          ["脂質地圖", "長期能量如何儲存", "高血脂、脂肪肝"],
+          ["酵素地圖", "反應閘門如何被調控", "藥物抑制"],
+          ["ATP 地圖", "能量貨幣如何流動", "缺氧、粒線體疾病"],
+          ["糖解作用地圖", "快速產能路線", "乳酸、缺氧"],
+          ["TCA 地圖", "代謝中央圓環", "癌代謝、能量代謝"],
+          ["電子傳遞鏈地圖", "細胞發電廠", "氰化物中毒、ROS"]
+        ]
+      },
+      {
+        id: "physics",
+        name: "普通物理 OS",
+        short: "Phys",
+        accent: "#5c3c99",
+        topics: [
+          ["力學地圖", "力如何改變運動", "骨折、肌肉、步態"],
+          ["能量地圖", "能量如何轉換與守恆", "體溫、代謝"],
+          ["電學地圖", "電位差如何驅動訊號", "心電圖、神經傳導"],
+          ["波動地圖", "波如何傳遞資訊", "聽覺、超音波"],
+          ["光學地圖", "光如何成像", "視力、眼科儀器"],
+          ["流體力學地圖", "壓力、流速、阻力", "血壓、血流、呼吸"]
+        ]
+      },
+      {
+        id: "psych",
+        name: "普通心理學 OS",
+        short: "Psych",
+        accent: "#8a4f7d",
+        topics: [
+          ["認知地圖", "人如何注意、記憶與思考", "學習策略、臨床晤談"],
+          ["發展地圖", "人從嬰兒到老年如何改變", "兒科、老年醫學"],
+          ["情緒地圖", "情緒如何被產生與調節", "焦慮、憂鬱、壓力"],
+          ["人格地圖", "穩定行為模式如何形成", "醫病互動、精神醫學"],
+          ["社會心理地圖", "群體如何影響判斷", "偏誤、順從、醫療決策"],
+          ["心理疾患地圖", "症狀如何形成診斷群", "DSM、治療計畫"]
+        ]
+      },
+      {
+        id: "humanities",
+        name: "醫學人文 OS",
+        short: "Human",
+        accent: "#6b6f2a",
+        topics: [
+          ["醫病關係地圖", "醫師如何理解病人而非只看疾病", "同理、溝通、信任"],
+          ["倫理四原則地圖", "醫療決策如何平衡價值", "自主、行善、不傷害、公平"],
+          ["生命敘事地圖", "病人故事如何影響照護", "病史、敘事醫學"],
+          ["醫療制度地圖", "制度如何形塑醫療行為", "健保、資源分配"],
+          ["專業素養地圖", "醫師如何建立可信任的角色", "責任、反思、界線"],
+          ["文化與健康地圖", "文化如何影響疾病理解", "健康識能、跨文化照護"]
+        ]
+      }
+    ];
+
+    const views = {
+      dashboard: ["Dashboard", "用地圖理解、用 Anki 記住、用考試導航輸出，讓基礎科學變成可探索的醫學世界。"],
+      builder: ["AI 學霸系統", "每科內建 30 個最重要內容，直接輸出 AI 判讀、一頁表格、心智圖、Anki 與考試導航。"],
+      anki: ["Anki OS", "每日複習、錯題轉卡、圖像遮蔽與考前衝刺排程。"],
+      exam: ["考試導航 OS", "預測考點、高頻題型、教授模式與弱點分析。"],
+      rpg: ["RPG 學習角色", "XP、技能樹、稱號、徽章與 Boss 挑戰任務。"]
+    };
+
+    const tasks = [
+      ["完成細胞膜九宮格", "15 分鐘快速理解：結構、功能、考點", 60],
+      ["複習酸鹼 Anki", "今日到期 24 張，優先做錯題卡", 80],
+      ["畫出糖解作用流向", "標出 ATP、NADH 與不可逆步驟", 90],
+      ["普通物理臨床連結", "用流體力學解釋血壓與阻力", 55],
+      ["Boss 前置題", "完成 10 題酸鹼與緩衝系統", 120]
+    ];
+
+    const cards = [
+      ["定義卡", "細胞膜為什麼具有選擇性通透性？", "因為磷脂雙層形成疏水核心，小分子非極性物質較易通過，離子與大型極性分子需要通道或運輸蛋白。"],
+      ["對比卡", "促進性擴散與主動運輸最大的差異是什麼？", "促進性擴散順濃度梯度、不耗 ATP；主動運輸可逆濃度梯度，通常需要 ATP 或離子梯度。"],
+      ["流程卡", "DNA -> RNA -> Protein 這條資訊流解決什麼問題？", "它把穩定保存的遺傳資訊，轉成可調控的 RNA，再轉成執行功能的蛋白質。"],
+      ["臨床卡", "為什麼 Na+/K+ pump 和神經傳導有關？", "它維持細胞膜內外離子梯度，是膜電位與動作電位產生的基礎。"],
+      ["易錯卡", "平衡常數變大是否代表反應變快？", "不是。平衡常數描述方向與比例，反應速率由活化能、溫度、催化劑等因素影響。"],
+      ["機制卡", "TCA cycle 為什麼像代謝中央圓環？", "醣類、脂質、胺基酸都能匯入 acetyl-CoA 或中間產物，並輸出 NADH/FADH2 給電子傳遞鏈。"]
+    ];
+
+    const examPoints = [
+      ["酸鹼平衡", "教授最常考 pH、緩衝系統與 Henderson-Hasselbalch。不要只背公式，要能判斷酸鹼方向。", 92],
+      ["細胞膜運輸", "高頻比較題：單純擴散、促進性擴散、主動運輸、Na+/K+ pump。", 86],
+      ["電子傳遞鏈", "常考能量收支、氧氣角色、抑制劑與 ROS。", 81],
+      ["立體化學", "常以藥物手性、R/S、光學活性方式出題。", 74],
+      ["流體力學", "血壓、血流、半徑與阻力是醫學連結題核心。", 79],
+      ["DNA 複製與修復", "常接突變、癌症與細胞分裂檢查點。", 83]
+    ];
+
+    const skills = [
+      ["理解", 76],
+      ["記憶", 68],
+      ["解題", 61],
+      ["臨床連結", 54],
+      ["醫學英文", 47],
+      ["執行力", 82]
+    ];
+
+    const courseBlueprints = {
+      bio: {
+        lens: "生命資訊如何被保存、調控、執行與傳遞",
+        structure: "分子 -> 細胞構造 -> 細胞行為 -> 個體表現",
+        mechanism: "訊號、能量與遺傳資訊共同決定生命現象",
+        exam: "定義比較、流程順序、異常後果、臨床情境",
+        memory: "把每個名詞放回生命流程：輸入、處理、輸出、失控"
+      },
+      chem: {
+        lens: "電子、能量與平衡如何決定物質行為",
+        structure: "原子 -> 鍵結 -> 反應 -> 平衡 -> 生理環境",
+        mechanism: "電子分布改變結構，能量與濃度決定方向",
+        exam: "公式意義、方向判斷、酸鹼推理、平衡移動",
+        memory: "先問電子在哪裡，再問能量是否允許，最後問平衡往哪推"
+      },
+      org: {
+        lens: "官能基與電子流如何決定分子反應",
+        structure: "骨架 -> 官能基 -> 電子密度 -> 反應位點 -> 產物",
+        mechanism: "親核者攻擊缺電子中心，離去基離開，分子重排成更穩定狀態",
+        exam: "官能基辨識、產物預測、立體結果、命名與代謝連結",
+        memory: "把官能基當角色，把箭頭當劇情，把產物當故事結局"
+      },
+      biochem: {
+        lens: "營養如何變成能量、材料與調控訊號",
+        structure: "入口 -> 中間站 -> 限速酵素 -> 能量收支 -> 出口",
+        mechanism: "代謝路徑像城市道路，酵素是閘門，ATP/NADH 是交通流量",
+        exam: "速率限制步驟、能量收支、調控點、疾病與抑制劑",
+        memory: "每條路徑都用 Google Maps 記：起點、終點、交流道、紅綠燈"
+      },
+      physics: {
+        lens: "力、能量、電、波與流體如何描述人體現象",
+        structure: "物理量 -> 公式關係 -> 人體系統 -> 醫療應用",
+        mechanism: "梯度造成流動，能量造成改變，訊號靠電與波傳遞",
+        exam: "公式直覺、單位判斷、圖像解讀、醫學應用題",
+        memory: "每個公式都翻成一句人體語言：壓力推血、電位傳訊、光線成像"
+      },
+      psych: {
+        lens: "行為、認知、情緒與社會情境如何共同塑造人",
+        structure: "刺激 -> 認知評估 -> 情緒反應 -> 行為 -> 關係結果",
+        mechanism: "大腦、學習經驗、人格與社會脈絡共同影響反應",
+        exam: "理論對比、實驗設計、症狀判讀、醫病情境應用",
+        memory: "把每個心理概念放進一個人身上：他注意什麼、怎麼解釋、如何反應"
+      },
+      humanities: {
+        lens: "疾病不是只發生在器官，也發生在生命故事、制度與價值選擇中",
+        structure: "病人故事 -> 價值衝突 -> 專業判斷 -> 溝通與行動",
+        mechanism: "醫療決策由科學證據、病人價值、倫理原則與制度限制共同形成",
+        exam: "案例分析、倫理判斷、溝通策略、制度反思",
+        memory: "每題先問：誰受影響、價值衝突在哪、醫師該如何負責任地回應"
+      }
+    };
+
+    const importantTopics = {
+      bio: [
+        "細胞膜與選擇性通透", "細胞器分工", "粒線體與能量", "細胞骨架", "細胞訊號傳遞",
+        "DNA 結構與複製", "DNA 修復與突變", "染色體與基因組", "轉錄調控", "RNA 剪接與加工",
+        "轉譯與核糖體", "蛋白質摺疊", "酵素與受體概念", "細胞週期", "有絲分裂",
+        "減數分裂", "孟德爾遺傳", "連鎖與重組", "基因表現調控", "演化與天擇",
+        "族群遺傳", "病毒生命週期", "先天免疫", "後天免疫", "抗體與 B 細胞",
+        "T 細胞與免疫辨識", "疫苗原理", "自體免疫概念", "癌細胞特徵", "幹細胞與分化"
+      ],
+      chem: [
+        "原子結構", "電子組態", "週期趨勢", "離子與同位素", "化學鍵總覽",
+        "離子鍵與共價鍵", "極性與電負度", "分子形狀 VSEPR", "分子間作用力", "溶液與濃度",
+        "化學計量", "氣體定律", "熱力學第一定律", "焓與熵", "自由能",
+        "反應速率", "活化能與催化", "化學平衡", "Le Chatelier 原理", "酸鹼定義",
+        "pH 與 pKa", "緩衝溶液", "滴定曲線", "溶解度平衡", "氧化還原",
+        "電化學電池", "Nernst 方程", "配位化學", "放射化學基礎", "血液緩衝系統"
+      ],
+      org: [
+        "有機結構與骨架", "官能基總覽", "命名規則", "共振與誘導效應", "酸鹼與有機反應",
+        "立體化學 R/S", "E/Z 與構形", "親核取代 SN1", "親核取代 SN2", "消除反應 E1/E2",
+        "烯烴加成", "炔烴反應", "芳香性", "芳香取代", "醇與醚",
+        "醛酮羰基反應", "羧酸與衍生物", "胺與含氮化合物", "酯化與水解", "氧化還原反應",
+        "保護基概念", "反應機構箭頭", "立體選擇性", "藥物手性", "糖類有機化學",
+        "脂質有機化學", "胺基酸結構", "胜肽鍵形成", "代謝中的羰基化學", "有機反應總複習"
+      ],
+      biochem: [
+        "水與弱作用力", "胺基酸性質", "蛋白質四級結構", "蛋白質摺疊與變性", "酵素動力學",
+        "Michaelis-Menten", "酵素抑制", "維生素與輔酶", "糖類結構", "糖解作用",
+        "丙酮酸命運", "TCA 循環", "電子傳遞鏈", "氧化磷酸化", "糖質新生",
+        "肝醣代謝", "磷酸戊糖路徑", "脂肪酸氧化", "脂肪酸合成", "酮體代謝",
+        "膽固醇代謝", "脂蛋白運輸", "胺基酸分解", "尿素循環", "核苷酸代謝",
+        "代謝整合", "飢餓與進食狀態", "胰島素與升糖素", "代謝疾病總覽", "癌代謝 Warburg 效應"
+      ],
+      physics: [
+        "向量與單位", "直線運動", "牛頓定律", "力矩與平衡", "功與能量",
+        "動量與碰撞", "旋轉運動", "彈性與骨骼力學", "壓力概念", "流體靜力學",
+        "流體連續方程", "Bernoulli 原理", "Poiseuille 定律", "血壓與阻力", "表面張力",
+        "熱與溫度", "熱傳導與體溫", "電荷與電場", "電位與電壓", "電流與電阻",
+        "RC 電路", "膜電位", "心電圖基礎", "波的性質", "聲波與聽覺",
+        "超音波", "光的折射", "透鏡成像", "視力與眼球光學", "放射物理基礎"
+      ],
+      psych: [
+        "心理學研究方法", "神經與行為", "感覺與知覺", "注意力", "記憶模型",
+        "工作記憶", "長期記憶", "學習理論", "古典制約", "操作制約",
+        "認知偏誤", "問題解決", "語言與思考", "智力概念", "動機理論",
+        "情緒理論", "壓力與因應", "睡眠與意識", "人格理論", "心理測驗",
+        "發展心理學", "依附理論", "社會認知", "態度與說服", "從眾與服從",
+        "偏見與刻板印象", "心理疾患分類", "焦慮與憂鬱", "心理治療概論", "醫病溝通心理學"
+      ],
+      humanities: [
+        "醫學人文總論", "醫病關係", "同理心與界線", "敘事醫學", "病人故事",
+        "倫理四原則", "知情同意", "保密與隱私", "生命末期決策", "急救與 DNR",
+        "醫療資源分配", "公平與正義", "醫療錯誤揭露", "專業素養", "醫師角色認同",
+        "反思寫作", "文化與健康", "健康識能", "社會決定因素", "貧窮與疾病",
+        "性別與醫療", "身心障礙與照護", "精神疾病污名", "醫療制度", "健保與成本",
+        "公共衛生倫理", "研究倫理", "AI 醫療倫理", "醫療團隊合作", "醫學生自我照護"
+      ]
+    };
+
+    let currentCourse = courses[0];
+    let currentTopicIndex = 0;
+    let builderTopicIndex = 0;
+    let ankiCourseId = "bio";
+    let examCourseId = "bio";
+    let taskDone = new Set([1]);
+    let cardOffset = 0;
+
+    const navItems = [
+      ["dashboard", "D", "Dashboard", "OS"],
+      ["builder", "AI", "AI 學霸系統", "生成"],
+      ["anki", "A", "Anki OS", "複習"],
+      ["exam", "E", "考試導航", "預測"],
+      ["rpg", "R", "RPG 角色", "升級"]
+    ];
+
+    function init() {
+      renderNav();
+      renderCourseTabs();
+      renderMap();
+      renderTopicDetail();
+      renderTasks();
+      renderBuilderCourses();
+      renderSystemCourseSelectors();
+      renderTopicBank();
+      renderGeneratedPack();
+      renderAnki();
+      renderExam();
+      renderSkills();
+      bindEvents();
+    }
+
+    function renderNav() {
+      const nav = document.querySelector("#nav");
+      nav.innerHTML = `<div class="nav-label">系統模組</div>` + navItems.map((item, idx) => `
+        <button class="nav-button ${idx === 0 ? "active" : ""}" data-view="${item[0]}">
+          <span class="nav-icon">${item[1]}</span>
+          <span>${item[2]}</span>
+          <span class="nav-count">${item[3]}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderCourseTabs() {
+      document.querySelector("#courseTabs").innerHTML = courses.map(course => `
+        <button class="course-tab ${course.id === currentCourse.id ? "active" : ""}" data-course="${course.id}">${course.name}</button>
+      `).join("");
+    }
+
+    function renderMap() {
+      const positions = [
+        [8, 12], [39, 9], [70, 16], [14, 42], [45, 39], [72, 48], [31, 70]
+      ];
+      const lines = `
+        <svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M18 22 C35 8, 46 10, 49 19 S70 12, 79 25" fill="none" stroke="${currentCourse.accent}" stroke-width=".45"/>
+          <path d="M20 30 C22 44, 29 47, 43 48 S65 53, 77 57" fill="none" stroke="${currentCourse.accent}" stroke-width=".45"/>
+          <path d="M25 52 C31 63, 37 66, 42 77" fill="none" stroke="${currentCourse.accent}" stroke-width=".45"/>
+          <path d="M52 50 C58 61, 61 66, 78 58" fill="none" stroke="${currentCourse.accent}" stroke-width=".45"/>
+        </svg>`;
+      const nodes = currentCourse.topics.map((topic, i) => {
+        const pos = positions[i] || [20 + i * 7, 20 + i * 8];
+        return `
+          <button class="map-node ${i === currentTopicIndex ? "active" : ""}" style="left:${pos[0]}%;top:${pos[1]}%" data-topic="${i}">
+            <b>${topic[0]}</b>
+            <span>${topic[1]}</span>
+            <span class="node-status" style="color:${currentCourse.accent}"><i class="dot"></i>${i % 3 === 0 ? "高頻考點" : i % 3 === 1 ? "待複習" : "臨床連結"}</span>
+          </button>
+        `;
+      }).join("");
+      document.querySelector("#mapGrid").innerHTML = lines + nodes;
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function getTopicPack(course, topic) {
+      const [title, question, clinical] = topic;
+      const bp = courseBlueprints[course.id];
+      const cleanTitle = title.replace("地圖", "");
+      const core = `${title}白話講就是：你要知道「${question}」。不要先背一堆名詞，先抓三件事：它長什麼樣、它怎麼運作、壞掉時會變成什麼考題。`;
+      const plainFocus = [
+        `先把${cleanTitle}想成一張路線圖：入口是原因，中間是機制，出口是結果。`,
+        `考試不會只問你名詞，常常會問「哪一步出問題」、「和另一個概念差在哪」、「臨床上會看到什麼」。`,
+        `讀這個節點時，只要能用自己的話說出 1 個定義、3 個關鍵步驟、1 個臨床例子，就已經抓到主幹。`,
+        `最容易失分的地方，是把結構、功能、機制混在一起背；正確做法是先畫箭頭，再背細節。`,
+        `看到題目時，先問：題幹是在描述原因、過程、結果，還是異常？定位後再選答案。`
+      ];
+      const mustKnow = [
+        `${cleanTitle}的定義：它是在回答「${question}」。`,
+        `上游：先找造成這個現象的條件、刺激、分子、能量或制度背景。`,
+        `中游：把機制照順序講出來，不要跳步。`,
+        `下游：說出結果，最好能連到 ${clinical}。`,
+        `對比：至少要能和同科相鄰主題比出「定義不同、條件不同、結果不同」。`,
+        `考點：${bp.exam}。`,
+        `記法：${bp.memory}。`
+      ];
+      const examExamples = [
+        [`題型 1：定義比較`, `題目可能問「下列哪個最能描述${cleanTitle}？」答題時先刪掉只講結果、沒有講機制的選項。`],
+        [`題型 2：機制順序`, `題目可能打亂步驟，叫你排順序。口訣是：原因先出現，機制在中間，結果最後才發生。`],
+        [`題型 3：臨床連結`, `題幹提到 ${clinical} 時，要回推是哪個基礎機制失衡，不要只看到疾病名就亂選。`],
+        [`題型 4：易錯陷阱`, `選項常把「相關」講成「因果」。如果選項沒有交代中間機制，要小心。`],
+        [`題型 5：圖表判讀`, `看到圖表先找軸、方向、最高最低點，再問這張圖在測 ${cleanTitle} 的哪一段。`]
+      ];
+      const answerTemplate = [
+        `第一句：${cleanTitle}是在說「${question}」。`,
+        `第二句：它的基本結構是 ${bp.structure}。`,
+        `第三句：核心機制是 ${bp.mechanism}。`,
+        `第四句：考試常從 ${bp.exam} 切入。`,
+        `第五句：臨床上可以連到 ${clinical}。`
+      ];
+      const deepNotes = [
+        `先用白話抓主軸：${cleanTitle}不是一個要硬背的章節，而是一組「現象怎麼發生」的答案。你讀它時要一直問：為什麼會發生？怎麼發生？發生後會造成什麼？`,
+        `再用考試角度整理：老師最愛考的不是你有沒有看過名詞，而是你能不能分辨相似概念。看到選項很像時，就回到「條件、機制、結果」三件事去比。`,
+        `最後用醫學角度收尾：${clinical} 不是延伸知識，而是幫你記住這個基礎概念的錨點。只要能把基礎機制講成臨床語言，這個節點就真的變成醫學知識。`
+      ];
+      return {
+        title,
+        question,
+        clinical,
+        core,
+        plainFocus,
+        mustKnow,
+        examExamples,
+        answerTemplate,
+        deepNotes,
+        table: [
+          ["核心問題", question],
+          ["白話版", `${cleanTitle}就是把「原因 -> 機制 -> 結果」串起來，讓你看到題目時知道要從哪裡下手。`],
+          ["結構地圖", bp.structure],
+          ["機制模型", bp.mechanism],
+          ["考試切入", bp.exam],
+          ["記憶策略", bp.memory],
+          ["臨床連結", clinical]
+        ],
+        mindmap: [
+          `中心：${cleanTitle}`,
+          `先背一句話：${question}`,
+          `上游：造成它的原因或條件`,
+          `中游：照順序說機制，不要跳步`,
+          `下游：結果、異常、臨床表現`,
+          `考法：比較題、機制題、臨床題、圖表題`,
+          `臨床：${clinical}`,
+          `輸出：30 秒口說 + 3 張 Anki + 1 題應用題`
+        ],
+        grid: [
+          ["定義", `回答「${question}」的地圖`],
+          ["結構", bp.structure],
+          ["功能", `把${cleanTitle}放進醫學基礎框架`],
+          ["機制", bp.mechanism],
+          ["核心圖像", course.id === "biochem" ? "代謝 Google Maps" : course.id === "org" ? "電子流箭頭故事" : "節點與因果箭頭"],
+          ["例子", clinical],
+          ["對比", `和相鄰主題比較：前置、結果、異常`],
+          ["記憶法", bp.memory],
+          ["考點", bp.exam]
+        ],
+        anki: [
+          [`${title}在解決什麼問題？`, question],
+          [`${title}的核心機制模型是什麼？`, bp.mechanism],
+          [`${title}最常和哪個臨床概念連結？`, clinical],
+          [`讀${title}時最有效的記憶策略是什麼？`, bp.memory],
+          [`看到${cleanTitle}考題時第一步做什麼？`, `先判斷題幹在問原因、機制、結果、比較，還是臨床異常。`]
+        ],
+        examQuestion: `考題示範：某學生只背了${cleanTitle}的名詞，但遇到題目問「哪一步出問題會造成 ${clinical}？」就答不出來。正確解法是：先定位上游原因，再照機制箭頭往下推，最後看哪個選項最能解釋臨床結果。`,
+        actionPath: [
+          ["Step 1", `先背一句：${question}`],
+          ["Step 2", `畫出原因 -> 機制 -> 結果`],
+          ["Step 3", `背 5 個必考點：定義、機制、對比、臨床、易錯`],
+          ["Step 4", `用 ${clinical} 寫一題臨床連結題`]
+        ]
+      };
+    }
+
+    function renderTopicDetail() {
+      const topic = currentCourse.topics[currentTopicIndex];
+      const pack = getTopicPack(currentCourse, topic);
+      const direct = buildDirectStudyContent(currentCourse, topic[0].replace("地圖", ""), currentTopicIndex);
+      document.querySelector("#topicDetail").innerHTML = `
+        <div class="mini-card wide">
+          <h4>核心概念</h4>
+          <p>${esc(pack.core)}</p>
+        </div>
+        <div class="mini-card wide">
+          <h4>一頁表格</h4>
+          <table class="content-table">
+            <tbody>
+              ${pack.table.map(row => `<tr><th>${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-card wide">
+          <h4>心智圖</h4>
+          ${renderVisualMindmap(direct)}
+        </div>
+        <div class="mini-card wide">
+          <h4>機制圖</h4>
+          ${renderMechanismFlow(direct)}
+        </div>
+        <div class="mini-card wide">
+          <h4>白話重點</h4>
+          <ul>${pack.plainFocus.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-card wide">
+          <h4>完整口語講義</h4>
+          <ul>${pack.deepNotes.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-card wide">
+          <h4>必背考點</h4>
+          <ul>${pack.mustKnow.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-card wide">
+          <h4>九宮格理解</h4>
+          <div class="grid-nine">
+            ${pack.grid.map(cell => `<div><b>${esc(cell[0])}</b><span>${esc(cell[1])}</span></div>`).join("")}
+          </div>
+        </div>
+        <div class="mini-card">
+          <h4>Anki 卡</h4>
+          <ul>${pack.anki.map(card => `<li>${esc(card[0])}：${esc(card[1])}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-card">
+          <h4>國考思維題</h4>
+          <p>${esc(pack.examQuestion)}</p>
+        </div>
+        <div class="mini-card wide">
+          <h4>考點示範</h4>
+          <table class="content-table">
+            <tbody>
+              ${pack.examExamples.map(row => `<tr><th>${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-card wide">
+          <h4>答題模板</h4>
+          <ul>${pack.answerTemplate.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-card wide">
+          <h4>行動路徑</h4>
+          <div class="learning-path">
+            ${pack.actionPath.map(step => `<div class="step"><b>${esc(step[0])}</b><span>${esc(step[1])}</span></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      document.querySelector("#taskSummary").textContent = `${tasks.length} 個任務`;
+      document.querySelector("#taskList").innerHTML = tasks.map((task, i) => `
+        <button class="task ${taskDone.has(i) ? "done" : ""}" data-task="${i}">
+          <span class="check">${taskDone.has(i) ? "✓" : ""}</span>
+          <span><b>${task[0]}</b><span>${task[1]}</span></span>
+          <span class="xp">+${task[2]} XP</span>
+        </button>
+      `).join("");
+    }
+
+    function renderBuilderCourses() {
+      document.querySelector("#builderCourse").innerHTML = courses.map(course => `<option value="${course.id}">${course.name}</option>`).join("");
+    }
+
+    function renderSystemCourseSelectors() {
+      const options = courses.map(course => `<option value="${course.id}">${course.name}</option>`).join("");
+      document.querySelector("#ankiCourse").innerHTML = options;
+      document.querySelector("#examCourse").innerHTML = options;
+      document.querySelector("#ankiCourse").value = ankiCourseId;
+      document.querySelector("#examCourse").value = examCourseId;
+    }
+
+    function getBuilderCourse() {
+      return courses.find(course => course.id === document.querySelector("#builderCourse")?.value) || courses[0];
+    }
+
+    function getCourseById(id) {
+      return courses.find(course => course.id === id) || courses[0];
+    }
+
+    function getImportantTopic(course, index = builderTopicIndex) {
+      const list = importantTopics[course.id] || importantTopics.bio;
+      const title = list[index] || list[0];
+      const bp = courseBlueprints[course.id];
+      const clinical = course.topics[index % course.topics.length]?.[2] || "臨床連結";
+      return [
+        `${title}地圖`,
+        `${title}如何用「${bp.lens}」來理解`,
+        clinical
+      ];
+    }
+
+    function renderTopicBank() {
+      const selected = getBuilderCourse();
+      const list = importantTopics[selected.id] || [];
+      document.querySelector("#topicBank").innerHTML = list.map((title, index) => `
+        <button class="topic-bank-button ${index === builderTopicIndex ? "active" : ""}" data-bank-topic="${index}">
+          <span class="topic-index">${String(index + 1).padStart(2, "0")}</span>
+          <span>
+            <b>${esc(title)}</b>
+            <span>${esc(selected.name)} 必讀核心內容</span>
+          </span>
+        </button>
+      `).join("");
+    }
+
+    function buildDirectStudyContent(course, topicName, index = 0) {
+      const bp = courseBlueprints[course.id];
+      const cleanTopic = topicName.replace("地圖", "");
+      const nearTopic = (importantTopics[course.id] || importantTopics.bio)[(index + 1) % 30] || "相鄰概念";
+      const clinical = course.topics[index % course.topics.length]?.[2] || "臨床情境";
+      const courseName = course.name.replace(" OS", "");
+      const rootLine = `${cleanTopic}是${courseName}的核心考點，白話就是把「原因、機制、結果」串成一條能拿來解題的線。`;
+      const definition = `${cleanTopic}的重點不是名詞本身，而是它如何解釋${bp.lens}。`;
+      const mechanism = [
+        `${cleanTopic}先看上游條件：什麼刺激、分子、能量、環境或情境讓它開始發生。`,
+        `${cleanTopic}中間看機制：結構改變、能量流動、訊號傳遞、反應進行或判斷形成。`,
+        `${cleanTopic}最後看結果：功能變好、功能失衡、數值改變、症狀出現或行為改變。`
+      ];
+      const facts = [
+        `${cleanTopic}一出題，先找它在整張地圖的位置，不要只看單一名詞。`,
+        `${cleanTopic}常被考成比較題，尤其會拿來和「${nearTopic}」混在一起。`,
+        `${cleanTopic}的答案通常藏在機制，不是藏在題幹最後一個關鍵字。`,
+        `${cleanTopic}要能連到${clinical}，這是把基礎科學變成醫學分數的地方。`,
+        `${cleanTopic}最常見的陷阱是把原因、過程、結果三者順序搞反。`
+      ];
+      const comparisons = [
+        `${cleanTopic} vs ${nearTopic}：先比定義，再比發生條件，最後比結果。`,
+        `${cleanTopic}偏重本節點的主機制；${nearTopic}偏重相鄰節點的條件或結果。`,
+        `如果題目問「為什麼」，多半考${cleanTopic}的機制；如果問「哪個最像」，多半考比較。`
+      ];
+      const clinicalLinks = [
+        `${cleanTopic}連到臨床時，最常被包裝成${clinical}。`,
+        `臨床題看到症狀或檢查值，要回推到${cleanTopic}的哪一步失衡。`,
+        `答題時把病人情境翻回基礎語言：原因是什麼、機制卡在哪、結果怎麼表現。`
+      ];
+      const examPoints = [
+        `${cleanTopic}的定義句：${definition}`,
+        `${cleanTopic}的機制句：${mechanism[1]}`,
+        `${cleanTopic}的比較句：${comparisons[0]}`,
+        `${cleanTopic}的臨床句：${clinicalLinks[0]}`,
+        `${cleanTopic}的陷阱句：${facts[4]}`
+      ];
+      const mnemonic = `背誦秘訣：${cleanTopic}用「因、機、果、臨」四格背。因＝上游條件；機＝中間機制；果＝功能或異常；臨＝${clinical}。`;
+      const mechanismFlow = [
+        ["上游", `${cleanTopic}的起點是刺激、條件、能量、分子或情境改變。`],
+        ["機制", mechanism[1]],
+        ["結果", `${cleanTopic}最後會表現成功能改變、數值改變、症狀或行為結果。`],
+        ["臨床", clinicalLinks[0]]
+      ];
+      return {
+        cleanTopic,
+        nearTopic,
+        clinical,
+        rootLine,
+        definition,
+        mechanism,
+        facts,
+        comparisons,
+        clinicalLinks,
+        examPoints,
+        mnemonic,
+        mechanismFlow,
+        mindmap: [
+          ["中心", rootLine],
+          ["定義", definition],
+          ["機制", mechanism.join(" ")],
+          ["必背", facts.join(" ")],
+          ["比較", comparisons.join(" ")],
+          ["臨床", clinicalLinks.join(" ")],
+          ["考點", examPoints.join(" ")],
+          ["背誦秘訣", mnemonic],
+          ["易錯", `${cleanTopic}最容易錯在只背結論，沒有把中間機制講出來。`]
+        ],
+        ankiCards: [
+          ["定義卡", `${cleanTopic}是什麼？`, definition],
+          ["機制卡", `${cleanTopic}怎麼發生？`, mechanism.join(" ")],
+          ["比較卡", `${cleanTopic}和${nearTopic}差在哪？`, comparisons.join(" ")],
+          ["臨床卡", `${cleanTopic}臨床上怎麼考？`, clinicalLinks.join(" ")],
+          ["陷阱卡", `${cleanTopic}最常錯在哪？`, `${facts[4]} 正確記法是照「原因 -> 機制 -> 結果」背。`]
+        ]
+      };
+    }
+
+    function renderVisualMindmap(direct) {
+      const center = direct.mindmap[0];
+      const branches = direct.mindmap.slice(1);
+      return `
+        <div class="visual-mindmap">
+          <div class="mindmap-center">
+            <b>${esc(center[0])}：${esc(direct.cleanTopic)}</b>
+            <span>${esc(center[1])}</span>
+          </div>
+          ${branches.map(branch => `
+            <div class="mindmap-node">
+              <b>${esc(branch[0])}</b>
+              <span>${esc(branch[1])}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderMechanismFlow(direct) {
+      return `
+        <div class="mechanism-flow">
+          ${direct.mechanismFlow.map(step => `
+            <div class="flow-step">
+              <b>${esc(step[0])}</b>
+              <span>${esc(step[1])}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderGeneratedPack() {
+      const selected = getBuilderCourse();
+      const mode = document.querySelector("#builderMode")?.value || "exam";
+      const topic = getImportantTopic(selected);
+      const pack = getTopicPack(selected, topic);
+      const key0 = topic[0].replace("地圖", "");
+      const key1 = selected.topics[(builderTopicIndex + 1) % selected.topics.length]?.[0] || "易混概念";
+      const key2 = topic[2];
+      const direct = buildDirectStudyContent(selected, key0, builderTopicIndex);
+      const modeText = mode === "exam" ? "考試衝刺" : mode === "anki" ? "Anki 強化" : "概念理解";
+      document.querySelector("#generatedPack").innerHTML = `
+        <div class="output-block">
+          <h4>AI 判讀</h4>
+          <p>模式：${esc(modeText)}。${esc(direct.rootLine)} 這一節最值得背的是：${esc(direct.examPoints[0])}</p>
+        </div>
+        <div class="output-block">
+          <h4>一頁表格</h4>
+          <table class="content-table">
+            <tbody>
+              <tr><th>核心概念</th><td>${esc(key0)}</td></tr>
+              <tr><th>白話定義</th><td>${esc(direct.definition)}</td></tr>
+              <tr><th>機制</th><td>${esc(direct.mechanism.join(" "))}</td></tr>
+              <tr><th>必背重點</th><td>${esc(direct.facts.join(" "))}</td></tr>
+              <tr><th>比較</th><td>${esc(direct.comparisons.join(" "))}</td></tr>
+              <tr><th>臨床</th><td>${esc(direct.clinicalLinks.join(" "))}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="output-block">
+          <h4>心智圖</h4>
+          ${renderVisualMindmap(direct)}
+        </div>
+        <div class="output-block">
+          <h4>機制圖</h4>
+          ${renderMechanismFlow(direct)}
+        </div>
+        <div class="output-block">
+          <h4>Anki 卡</h4>
+          <table class="content-table">
+            <tbody>
+              ${direct.ankiCards.map(card => `<tr><th>${esc(card[0])}<br>${esc(card[1])}</th><td>${esc(card[2])}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="output-block">
+          <h4>考試導航</h4>
+          <ul>${[...direct.examPoints, direct.mnemonic].map(point => `<li>${esc(point)}</li>`).join("")}</ul>
+        </div>
+        <div class="output-block">
+          <h4>節點學習包</h4>
+          <p>${esc(key0)}已整理成可直接使用的學習包：白話定義、機制、比較、臨床、考點句與 Anki 卡都在上方，不需要再自己重整。</p>
+        </div>
+      `;
+    }
+
+    function buildAnkiDeck(course) {
+      const topics = importantTopics[course.id] || importantTopics.bio;
+      const bp = courseBlueprints[course.id];
+      const cardTypes = [
+        ["定義卡", (topic, i) => [`${topic}是什麼？`, buildDirectStudyContent(course, topic, i).definition]],
+        ["核心句卡", (topic, i) => [`${topic}一句話重點`, buildDirectStudyContent(course, topic, i).rootLine]],
+        ["機制卡", (topic, i) => [`${topic}的機制`, buildDirectStudyContent(course, topic, i).mechanism.join(" ")]],
+        ["結構卡", topic => [`${topic}的結構地圖`, bp.structure]],
+        ["考點卡", (topic, i) => [`${topic}必考句`, buildDirectStudyContent(course, topic, i).examPoints[0]]],
+        ["記憶卡", topic => [`${topic}記憶句`, bp.memory]],
+        ["對比卡", (topic, i) => [`${topic} vs ${topics[(i + 1) % topics.length]}`, buildDirectStudyContent(course, topic, i).comparisons.join(" ")]],
+        ["臨床卡", (topic, i) => [`${topic}臨床連結`, buildDirectStudyContent(course, topic, i).clinicalLinks.join(" ")]],
+        ["易錯卡", (topic, i) => [`${topic}易錯點`, buildDirectStudyContent(course, topic, i).facts[4]]],
+        ["考題卡", (topic, i) => [`${topic}考題核心`, buildDirectStudyContent(course, topic, i).examPoints[2]]],
+        ["圖像卡", (topic, i) => [`${topic}心智圖中心`, buildDirectStudyContent(course, topic, i).mindmap[0][1]]],
+        ["順序卡", (topic, i) => [`${topic}的順序`, buildDirectStudyContent(course, topic, i).mechanism.join(" ")]],
+        ["Boss卡", (topic, i) => [`${topic}Boss 題關鍵`, `${buildDirectStudyContent(course, topic, i).examPoints[1]} ${buildDirectStudyContent(course, topic, i).examPoints[3]}`]],
+        ["英文卡", topic => [`${topic}英文考點`, `${topic}常出現在英文題幹的定義、機制、臨床應用三種句型。`]],
+        ["錯題卡", (topic, i) => [`${topic}錯題核心`, `${buildDirectStudyContent(course, topic, i).facts[4]} 答案要回到原因、機制、結果。`]],
+        ["考前卡", (topic, i) => [`${topic}考前必背`, buildDirectStudyContent(course, topic, i).examPoints.join(" ")]],
+        ["整合卡", (topic, i) => [`${topic}整合${topics[(i + 2) % topics.length]}`, `${topic}和${topics[(i + 2) % topics.length]}的共同點通常在能量、資訊、結構、調控或臨床情境。`]]
+      ];
+      const deck = [];
+      topics.forEach((topic, topicIndex) => {
+        cardTypes.forEach(([type, make]) => {
+          const [front, back] = make(topic, topicIndex);
+          deck.push({ type, front, back, topic, no: deck.length + 1 });
+        });
+      });
+      return deck.slice(0, 500);
+    }
+
+    function buildExamFocus(course) {
+      const topics = importantTopics[course.id] || importantTopics.bio;
+      const patterns = [
+        ["核心地圖", (topic, i) => buildDirectStudyContent(course, topic, i).rootLine],
+        ["核心地圖", (topic, i) => buildDirectStudyContent(course, topic, i).definition],
+        ["機制推理", (topic, i) => buildDirectStudyContent(course, topic, i).mechanism.join(" ")],
+        ["機制推理", (topic, i) => buildDirectStudyContent(course, topic, i).facts[2]],
+        ["臨床應用", (topic, i) => buildDirectStudyContent(course, topic, i).clinicalLinks.join(" ")],
+        ["臨床應用", (topic, i) => buildDirectStudyContent(course, topic, i).examPoints[3]],
+        ["考前輸出", (topic, i) => buildDirectStudyContent(course, topic, i).examPoints.join(" ")],
+        ["考前輸出", (topic, i) => buildDirectStudyContent(course, topic, i).comparisons.join(" ")]
+      ];
+      const focus = [];
+      topics.forEach((topic, topicIndex) => {
+        patterns.forEach((pattern, patternIndex) => {
+          focus.push({
+            title: `${topic}：${pattern[0]}`,
+            body: pattern[1](topic, topicIndex),
+            group: pattern[0],
+            mnemonic: buildDirectStudyContent(course, topic, topicIndex).mnemonic,
+            flow: buildDirectStudyContent(course, topic, topicIndex).mechanismFlow,
+            weight: Math.max(55, 96 - ((topicIndex * 3 + patternIndex * 4) % 42))
+          });
+        });
+      });
+      return focus.slice(0, 80);
+    }
+
+    function renderAnki() {
+      const course = getCourseById(ankiCourseId);
+      const deck = buildAnkiDeck(course);
+      const batchSize = 12;
+      const start = cardOffset % deck.length;
+      const shown = [...deck.slice(start, start + batchSize), ...deck.slice(0, Math.max(0, start + batchSize - deck.length))];
+      document.querySelector("#ankiStats").innerHTML = `
+        <div class="stat-tile"><b>${deck.length}</b><span>${esc(course.name)} 總卡數</span></div>
+        <div class="stat-tile"><b>${importantTopics[course.id].length}</b><span>核心主題</span></div>
+        <div class="stat-tile"><b>${start + 1}-${Math.min(start + batchSize, deck.length)}</b><span>目前練習批次</span></div>
+        <div class="stat-tile"><b>17</b><span>卡片類型：定義、機制、臨床、Boss 等</span></div>
+      `;
+      document.querySelector("#ankiGrid").innerHTML = shown.map(card => `
+        <button class="flip-card">
+          <span class="tag">#${card.no} ${esc(card.type)}</span>
+          <h4>${esc(card.front)}</h4>
+          <span class="answer">${esc(card.back)}</span>
+          <span class="ghost-button" style="width:fit-content">顯示答案</span>
+        </button>
+      `).join("");
+    }
+
+    function renderExam() {
+      const course = getCourseById(examCourseId);
+      const focus = buildExamFocus(course);
+      const groups = [
+        ["核心地圖", focus.filter(item => item.group === "核心地圖").slice(0, 20)],
+        ["機制推理", focus.filter(item => item.group === "機制推理").slice(0, 20)],
+        ["臨床應用", focus.filter(item => item.group === "臨床應用").slice(0, 20)],
+        ["考前輸出", focus.filter(item => item.group === "考前輸出").slice(0, 20)]
+      ];
+      document.querySelector("#examStats").innerHTML = `
+        <div class="stat-tile"><b>${focus.length}</b><span>${esc(course.name)} 考試重點</span></div>
+        <div class="stat-tile"><b>4</b><span>心智圖分群</span></div>
+        <div class="stat-tile"><b>${importantTopics[course.id].length}</b><span>核心主題來源</span></div>
+        <div class="stat-tile"><b>Top ${focus[0].weight}%</b><span>最高考點權重</span></div>
+      `;
+      document.querySelector("#examMindmap").innerHTML = groups.map(group => `
+        <div class="exam-cluster">
+          <strong>${esc(group[0])}</strong>
+          <div class="exam-branches">
+            ${group[1].map(item => `<span><b>${esc(item.title)}</b><br>${esc(item.body)}<br><br>${esc(item.mnemonic)}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+      document.querySelector("#examGrid").innerHTML = focus.map((point, index) => `
+        <div class="exam-card">
+          <strong>${String(index + 1).padStart(2, "0")} ${esc(point.title)}</strong>
+          <p>${esc(point.body)}</p>
+          <div class="tip">${esc(point.mnemonic)}</div>
+          <div style="margin-top:10px">${renderMechanismFlow({ mechanismFlow: point.flow })}</div>
+          <div class="risk"><i style="width:${point.weight}%"></i></div>
+          <p style="margin-top:8px">考點權重 ${point.weight}%</p>
+        </div>
+      `).join("");
+    }
+
+    function renderSkills() {
+      document.querySelector("#skillTree").innerHTML = skills.map(skill => `
+        <div class="skill">
+          <b>${skill[0]}</b>
+          <span class="skill-bar"><i style="width:${skill[1]}%"></i></span>
+          <span>${skill[1]}</span>
+        </div>
+      `).join("");
+    }
+
+    function bindEvents() {
+      document.querySelector("#nav").addEventListener("click", event => {
+        const button = event.target.closest("[data-view]");
+        if (!button) return;
+        switchView(button.dataset.view);
+      });
+
+      document.querySelector("#courseTabs").addEventListener("click", event => {
+        const button = event.target.closest("[data-course]");
+        if (!button) return;
+        currentCourse = courses.find(course => course.id === button.dataset.course);
+        currentTopicIndex = 0;
+        renderCourseTabs();
+        renderMap();
+        renderTopicDetail();
+        renderAnki();
+        renderExam();
+      });
+
+      document.querySelector("#mapGrid").addEventListener("click", event => {
+        const button = event.target.closest("[data-topic]");
+        if (!button) return;
+        currentTopicIndex = Number(button.dataset.topic);
+        renderMap();
+        renderTopicDetail();
+        renderAnki();
+        renderExam();
+      });
+
+      document.querySelector("#taskList").addEventListener("click", event => {
+        const button = event.target.closest("[data-task]");
+        if (!button) return;
+        const index = Number(button.dataset.task);
+        taskDone.has(index) ? taskDone.delete(index) : taskDone.add(index);
+        renderTasks();
+        updateScores();
+      });
+
+      document.querySelector("#boostBtn").addEventListener("click", () => {
+        taskDone = new Set([0, 1, 2]);
+        document.querySelector("#coachTitle").textContent = "今日策略：先輸出，再補洞";
+        document.querySelector("#coachText").textContent = "系統已把任務改成考前模式。先完成高權重題型，再做 Anki，最後回到知識地圖補弱點。";
+        renderTasks();
+        updateScores();
+      });
+
+      document.querySelector("#builderCourse").addEventListener("change", () => {
+        builderTopicIndex = 0;
+        renderTopicBank();
+        renderGeneratedPack();
+      });
+      document.querySelector("#builderMode").addEventListener("change", renderGeneratedPack);
+      document.querySelector("#topicBank").addEventListener("click", event => {
+        const button = event.target.closest("[data-bank-topic]");
+        if (!button) return;
+        builderTopicIndex = Number(button.dataset.bankTopic);
+        renderTopicBank();
+        renderGeneratedPack();
+      });
+
+      document.querySelector("#ankiCourse").addEventListener("change", event => {
+        ankiCourseId = event.target.value;
+        cardOffset = 0;
+        renderAnki();
+      });
+
+      document.querySelector("#examCourse").addEventListener("change", event => {
+        examCourseId = event.target.value;
+        renderExam();
+      });
+
+      document.querySelector("#shuffleCardsBtn").addEventListener("click", () => {
+        cardOffset = (cardOffset + 12) % buildAnkiDeck(getCourseById(ankiCourseId)).length;
+        renderAnki();
+      });
+
+      document.querySelector("#ankiGrid").addEventListener("click", event => {
+        const card = event.target.closest(".flip-card");
+        if (!card) return;
+        card.classList.toggle("revealed");
+      });
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".view").forEach(section => section.classList.add("hidden"));
+      document.querySelector(`#${view}View`).classList.remove("hidden");
+      document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+      document.querySelector("#viewTitle").textContent = views[view][0];
+      document.querySelector("#viewSubtitle").textContent = views[view][1];
+    }
+
+    function updateScores() {
+      const done = taskDone.size;
+      document.querySelector("#understandingScore").textContent = Math.min(95, 70 + done * 3);
+      document.querySelector("#memoryScore").textContent = Math.min(92, 62 + done * 4);
+      document.querySelector("#examScore").textContent = Math.min(90, 55 + done * 5);
+      document.querySelector("#xpScore").textContent = 220 + done * 85;
+    }
+
+    init();
+  </script>
+</body>
+</html>
